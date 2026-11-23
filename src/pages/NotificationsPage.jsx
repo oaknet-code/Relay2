@@ -54,7 +54,7 @@ export function NotificationsPage({ onNavigate, canCheckWhatsApp = false }) {
               key: `b-${p.model}`,
               level: 'red',
               title: `BOQ short: ${p.model}`,
-              sub: `Kits need ${p.required}, BOQ has ${p.inBoq} · short ${p.short} · ${p.kits.length} kit${p.kits.length === 1 ? '' : 's'}`,
+              sub: `Kits need ${p.required}, BOQ main stock has ${p.main} · short ${p.short} · ${p.kits.length} kit${p.kits.length === 1 ? '' : 's'}`,
               tab: 'sites',
             });
           }

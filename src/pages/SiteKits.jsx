@@ -73,7 +73,7 @@ function lineState(comp) {
 function boqNote(comp) {
   const b = comp.boq;
   if (!b || heldQty(comp) >= comp.qtyRequired) return comp.qtyDispatched ? `${comp.qtyDispatched} sent` : null;
-  if (b.inBoq === 0) return "not in BOQ";
+  if (b.main === 0) return "not in BOQ";
   if (b.shortfall > 0) return `short ${b.shortfall}`;
   return `${b.free} free`;
 }
@@ -110,10 +110,10 @@ function BoqDetail({ comp }) {
   const b = comp.boq;
   const bits = [];
   if (b.mapped) bits.push(`BOQ as ${b.parts.join(" / ")}`);
-  if (b.inBoq === 0) {
-    bits.push("not in the BOQ");
+  if (b.main === 0) {
+    bits.push(b.spares ? `not in the BOQ main stock (${b.spares} in central spares)` : "not in the BOQ");
   } else {
-    bits.push(`BOQ ${b.inBoq}${b.spares ? ` (${b.main} main + ${b.spares} spares)` : ""}`);
+    bits.push(`BOQ ${b.main}${b.spares ? ` (+ ${b.spares} central spares, not for kits)` : ""}`);
     if (b.reservedByOthers) bits.push(`${b.reservedByOthers} held by other kits`);
     bits.push(`${b.free} free`);
   }
@@ -152,7 +152,7 @@ function BoqShortagesPanel({ data }) {
       {open && !ok && (
         <div className="panel-b" style={{ display: "flex", flexDirection: "column", gap: 6 }}>
           <div style={{ fontSize: 11, color: "var(--faint)" }}>
-            Total needed by all kits vs. the BOQ (main + spares). Reserving uses main stock first, then spares.
+            Total needed by all kits vs. the BOQ main stock. Spares are held centrally and are never assigned to a kit.
           </div>
           {problems.map(p => (
             <div key={p.model} style={{ display: "flex", justifyContent: "space-between", gap: 10, padding: "6px 0", borderBottom: "1px solid var(--line)", fontSize: 11 }}>
@@ -164,8 +164,8 @@ function BoqShortagesPanel({ data }) {
                 </span>
               </div>
               <div style={{ fontFamily: "var(--mono)", textAlign: "right", flexShrink: 0 }}>
-                <div style={{ color: "var(--red)" }}>{p.inBoq === 0 ? "not in BOQ" : `short ${p.short}`}</div>
-                <div className="faint" style={{ fontSize: 10 }}>need {p.required} · BOQ {p.inBoq}</div>
+                <div style={{ color: "var(--red)" }}>{p.main === 0 ? "not in BOQ" : `short ${p.short}`}</div>
+                <div className="faint" style={{ fontSize: 10 }}>need {p.required} · BOQ main {p.main}</div>
               </div>
             </div>
           ))}
