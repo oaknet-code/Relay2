@@ -111,9 +111,9 @@ function BoqDetail({ comp }) {
   const bits = [];
   if (b.mapped) bits.push(`BOQ as ${b.parts.join(" / ")}`);
   if (b.main === 0) {
-    bits.push(b.spares ? `not in the BOQ main stock (${b.spares} in central spares)` : "not in the BOQ");
+    bits.push(b.spares ? `not in the ${b.line ? `Line ${b.line} ` : ""}BOQ main stock (${b.spares} in central spares)` : `not in the ${b.line ? `Line ${b.line} ` : ""}BOQ`);
   } else {
-    bits.push(`BOQ ${b.main}${b.spares ? ` (+ ${b.spares} central spares, not for kits)` : ""}`);
+    bits.push(`${b.line ? `Line ${b.line} ` : ""}BOQ ${b.main}${b.spares ? ` (+ ${b.spares} central spares, not for kits)` : ""}`);
     if (b.reservedByOthers) bits.push(`${b.reservedByOthers} held by other kits`);
     bits.push(`${b.free} free`);
   }
