@@ -85,9 +85,10 @@ export const CLIENT_NAV_IDS = ["control", "links"];
 // Contractor / site worker accounts: the Site Work page and their own claims.
 export const FIELD_WORKER_NAV_IDS = ["site-work", "expense-claims"];
 // Pages only for drivers (not shown to anyone else, even full-view roles).
-export const DRIVER_NAV_IDS = ["trips", "my-vehicle"];
+// (My Vehicle is in Oaknet Fleet, Oaknet Central.)
+export const DRIVER_NAV_IDS = ["trips"];
 const ROLE_NAV_IDS = {
-  site_engineer: ["control", "links", "tracking", "movement-plan", "fleet", "expense-claims"],
+  site_engineer: ["control", "links", "tracking", "movement-plan", "expense-claims"],
 };
 
 // Every signed-in account has Settings (WhatsApp number, notification settings).

@@ -757,7 +757,8 @@ export const completeStaging = async (stagingRecordId) => {
 };
 
 /**
- * Fleet — vehicles and drivers (database; managed on the Fleet page)
+ * Fleet — read-only copy of Oaknet Fleet (vehicles, drivers, document dates),
+ * for dispatch, movement plans and claims. Managed in Oaknet Central → Fleet.
  */
 const fleetCall = async (method, url, body) => {
   try {
@@ -784,62 +785,10 @@ export const getFleetTransactions = async (params) => {
     throw new Error(error.response?.data?.message || "Fleet transactions request failed");
   }
 };
-export const getFleetSchedule = async (params) => {
-  try {
-    const { data } = await axiosInstance.get("/api/fleet/schedule", { params });
-    return data;
-  } catch (error) {
-    throw new Error(error.response?.data?.message || "Fleet schedule request failed");
-  }
-};
-export const createVehicle = (payload) => fleetCall("post", "/api/fleet/vehicles", payload);
-export const updateVehicle = (id, payload) => fleetCall("put", `/api/fleet/vehicles/${id}`, payload);
-export const deleteVehicle = (id) => fleetCall("delete", `/api/fleet/vehicles/${id}`);
 export const getDrivers = () => fleetCall("get", "/api/fleet/drivers");
-export const getFleetTeamMembers = () => fleetCall("get", "/api/fleet/team-members");
-export const createDriver = (payload) => fleetCall("post", "/api/fleet/drivers", payload);
-export const updateDriver = (id, payload) => fleetCall("put", `/api/fleet/drivers/${id}`, payload);
-export const deleteDriver = (id) => fleetCall("delete", `/api/fleet/drivers/${id}`);
-export const getFuelLogs = () => fleetCall("get", "/api/fleet/fuel");
-export const createFuelLog = (payload) => fleetCall("post", "/api/fleet/fuel", payload);
-export const getMaintenanceRecords = () => fleetCall("get", "/api/fleet/maintenance");
-export const createMaintenanceRecord = (payload) => fleetCall("post", "/api/fleet/maintenance", payload);
-export const updateMaintenanceStatus = (id, status) => fleetCall("patch", `/api/fleet/maintenance/${id}/status`, { status });
-export const getPartSourcingRecords = () => fleetCall("get", "/api/fleet/parts-sourcing");
-export const createPartSourcingRecord = (payload) => fleetCall("post", "/api/fleet/parts-sourcing", payload);
-// Vehicle and driver documents (Fleet → Documents): super admin / CEO edit,
-// admins view. Details as JSON plus an optional copy (photo or PDF).
-const fleetDocCall = async (method, url, payload, file) => {
-  const formData = new FormData();
-  formData.append("payload", JSON.stringify(payload));
-  if (file) formData.append("file", file);
-  try {
-    const { data } = await axiosInstance[method](url, formData, { headers: { "Content-Type": "multipart/form-data" } });
-    return data;
-  } catch (error) {
-    throw new Error(error.response?.data?.message || "The document wasn't saved.");
-  }
-};
-export const getFleetDocuments = () => fleetCall("get", "/api/fleet/documents");
-export const createFleetDocument = (payload, file) => fleetDocCall("post", "/api/fleet/documents", payload, file);
-export const updateFleetDocument = (id, payload, file) => fleetDocCall("put", `/api/fleet/documents/${id}`, payload, file);
-export const deleteFleetDocument = (id) => fleetCall("delete", `/api/fleet/documents/${id}`);
-export const getFleetDocumentFile = async (id, version) => {
-  try {
-    const { data } = await axiosInstance.get(`/api/fleet/documents/${id}/file`, { params: version !== undefined ? { version } : {}, responseType: "blob" });
-    return data;
-  } catch {
-    throw new Error("Couldn't open the document.");
-  }
-};
 // Expired / missing documents for a dispatch's vehicle and driver.
 export const getFleetCompliance = (vehicleId, driverId) =>
   fleetCall("get", `/api/fleet/compliance?vehicleId=${encodeURIComponent(vehicleId || "")}&driverId=${encodeURIComponent(driverId || "")}`);
-// Driver ("My Vehicle"): their vehicles, fuel, checks, problems and claims.
-export const getDriverFleet = () => fleetCall("get", "/api/fleet/my");
-export const createDriverFuel = (payload) => fleetCall("post", "/api/fleet/my/fuel", payload);
-export const createDriverVehicleCheck = (payload) => fleetCall("post", "/api/fleet/my/checks", payload);
-export const reportDriverVehicleIssue = (payload) => fleetCall("post", "/api/fleet/my/issues", payload);
 const claimCall = async (method, url, body) => {
   try {
     const { data } = await axiosInstance[method](url, body);

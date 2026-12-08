@@ -11,7 +11,7 @@ import { SiteWorkPage } from "./pages/SiteWorkPage";
 
 import { api } from "./services/api";
 import { NAV_CONFIG } from "./utils/navigation";
-import { canEdit, canManageSites, canManageUsers, isUserAdmin, canRequestDispatch, canViewAssetTracking, canViewFleet, getAllowedNavigation, hasFullView, isDriver, isSuperAdmin, needsNewRole, ROLE_LABELS } from "./utils/access";
+import { canEdit, canManageSites, canManageUsers, isUserAdmin, canRequestDispatch, canViewAssetTracking, getAllowedNavigation, hasFullView, isDriver, isSuperAdmin, needsNewRole, ROLE_LABELS } from "./utils/access";
 
 import "./styles/globals.css";
 import "./styles/layout.css";
@@ -49,12 +49,10 @@ function lazyPage(load) {
 // Operations and administration pages are lazy-loaded; renderCurrentView
 // enforces each page's role gate before its dynamic import is evaluated.
 const Dispatch = lazyPage(() => import("./pages/Dispatch").then((m) => ({ default: m.Dispatch })));
-const FleetManagement = lazyPage(() => import("./pages/FleetManagement").then((m) => ({ default: m.FleetManagement })));
 const AssetTracking = lazyPage(() => import("./pages/AssetTracking").then((m) => ({ default: m.AssetTracking })));
 const MovementPlanPage = lazyPage(() => import("./pages/MovementPlanPage").then((m) => ({ default: m.MovementPlanPage })));
 const ExpenseClaimsPage = lazyPage(() => import("./pages/ExpenseClaimsPage").then((m) => ({ default: m.ExpenseClaimsPage })));
 const DriverTripsPage = lazyPage(() => import("./pages/DriverTripsPage").then((m) => ({ default: m.DriverTripsPage })));
-const DriverVehiclePage = lazyPage(() => import("./pages/DriverVehiclePage").then((m) => ({ default: m.DriverVehiclePage })));
 const NotificationsPage = lazyPage(() => import("./pages/NotificationsPage").then((m) => ({ default: m.NotificationsPage })));
 const SettingsPage = lazyPage(() => import("./pages/SettingsPage").then((m) => ({ default: m.SettingsPage })));
 const UserManagementPage = lazyPage(() =>
@@ -265,7 +263,7 @@ export default function App() {
     }
     switch (currentTab) {
       case "control":
-        return <MissionControl user={user} onNavigate={setCurrentTab} />;
+        return <MissionControl />;
 
       case "links":
         return <LinksView canEdit={hasWriteAccess} />;
@@ -279,13 +277,6 @@ export default function App() {
       case "dispatch":
         return fullView ? (
           <Dispatch canEdit={canRequestDispatch(user)} onNavigate={setCurrentTab} />
-        ) : (
-          <MissionControl />
-        );
-
-      case "fleet":
-        return canViewFleet(user) ? (
-          <FleetManagement canEdit={hasWriteAccess} user={user} />
         ) : (
           <MissionControl />
         );
@@ -325,8 +316,6 @@ export default function App() {
 
       case "trips":
         return isDriver(user) ? <DriverTripsPage user={user} /> : <MissionControl />;
-      case "my-vehicle":
-        return isDriver(user) ? <DriverVehiclePage /> : <MissionControl />;
 
       default:
         return <MissionControl />;
